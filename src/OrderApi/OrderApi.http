@@ -1,0 +1,30 @@
+@OrderApi_HostAddress = http://localhost:5062
+
+### Place an order
+POST {{OrderApi_HostAddress}}/orders
+Content-Type: application/json
+
+{
+  "customerId": "customer-1",
+  "lines": [
+    { "productId": "sku-a", "quantity": 2, "unitPrice": 10.50 },
+    { "productId": "sku-b", "quantity": 1, "unitPrice": 4.00 }
+  ]
+}
+
+###
+
+GET {{OrderApi_HostAddress}}/orders
+Accept: application/json
+
+###
+
+# Replace the id with one returned by the POST above.
+GET {{OrderApi_HostAddress}}/orders/00000000-0000-0000-0000-000000000000
+Accept: application/json
+
+###
+
+POST {{OrderApi_HostAddress}}/orders/00000000-0000-0000-0000-000000000000/cancel
+
+###

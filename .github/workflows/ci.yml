@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Restore
+        run: dotnet restore OrderManagement.slnx
+      - name: Build
+        run: dotnet build OrderManagement.slnx --no-restore --configuration Release
+      - name: Test
+        run: dotnet test OrderManagement.slnx --no-build --no-restore --configuration Release

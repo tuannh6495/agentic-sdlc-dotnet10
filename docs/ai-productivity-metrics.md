@@ -1,0 +1,141 @@
+# AI Productivity and Quality Metrics
+
+This document tracks the impact of AI agents (GitHub Copilot and Cursor) on the OrderManagement API over two sprints. It defines what is measured, how, and where results are recorded.
+
+**Status:** Template. Values are blank until the sprints run. Do not fill in estimates; record measured values only.
+
+## Current evidence
+
+On 2026-12-23, GitHub Copilot CLI was used to review the local project, generate
+regression tests and update documentation. A human review and PR-level records
+have not yet been recorded. Cursor execution and its rule loading have not been
+verified. This work is not a Sprint 0 baseline or evidence of productivity gains.
+Record future agent-assisted work in the logs below with links to real PRs and
+review decisions.
+
+## 1. Goals
+
+1. Measure whether agent-assisted work reduces effort for code review, test generation, and documentation.
+2. Measure whether quality (defects, review findings, test coverage) stays the same or improves.
+3. Decide, at the end of Sprint 2, whether to keep, adjust, or drop each agent workflow.
+
+## 2. Measurement Design
+
+| Item | Value |
+|------|-------|
+| Baseline period | Sprint 0 (last sprint before agent use), used for comparison |
+| Measured period | Sprint 1 and Sprint 2 |
+| Scope | All changes to `src/OrderApi` and `tests/OrderApi.Tests` |
+| Team | Same team across all periods |
+| Unit of work | Pull request (PR) |
+
+Each PR is tagged in its description with one of: `agent: none`, `agent: partial` (agent used for review, tests, or docs only), or `agent: primary` (agent wrote most of the change). Tags make the comparison possible; without them, the data cannot be split.
+
+## 3. Metrics
+
+### 3.1 Productivity
+
+| Metric | Definition | Source | How to collect |
+|--------|------------|--------|----------------|
+| Cycle time | Hours from PR creation to merge | GitHub PR timestamps | PR `createdAt` to `mergedAt` |
+| Review turnaround | Hours from PR open to first human review | GitHub PR timeline | First review event |
+| Test-writing time | Minutes spent writing tests for a change | Team time log | Self-reported per PR, tagged |
+| Documentation time | Minutes spent writing XML docs and README updates | Team time log | Self-reported per PR, tagged |
+| Throughput | Story points or items completed per sprint | Sprint board | Sprint review |
+
+### 3.2 Quality
+
+| Metric | Definition | Source | How to collect |
+|--------|------------|--------|----------------|
+| Review findings per PR | Count of Critical, Major, and Minor findings from review | Review log (section 5) | Count per PR |
+| Agent false-positive rate | Findings rejected by the reviewer / total agent findings | Review log | Reviewer marks each finding |
+| Defects escaped | Bugs found after merge, traced to a PR | Issue tracker | Label `escaped-defect`, link PR |
+| Test count | Number of xUnit tests in `OrderApi.Tests` | `dotnet test` output | Record at sprint end |
+| Line coverage | Line coverage of `OrderApi` | `dotnet test --collect:"XPlat Code Coverage"` | Record at sprint end |
+| Build and test health | Share of PRs where CI passes on first push | CI history | CI run results |
+
+### 3.3 Team Experience
+
+| Metric | Definition | How to collect |
+|------|------------|----------------|
+| Perceived usefulness | 1-5 rating per sprint | Short survey at retro |
+| Trust in agent output | 1-5 rating per sprint | Short survey at retro |
+
+## 4. Sprint Results
+
+Fill these tables at the end of each sprint. Leave a cell blank if the data is not available, and note why.
+
+### 4.1 Summary
+
+| Metric | Sprint 0 (baseline) | Sprint 1 | Sprint 2 | Change (S2 vs S0) |
+|--------|---------------------|----------|----------|-------------------|
+| Sprint dates | | | | |
+| PRs merged | | | | |
+| PRs tagged `agent: none` | | | | |
+| PRs tagged `agent: partial` | | | | |
+| PRs tagged `agent: primary` | | | | |
+| Median cycle time (h) | | | | |
+| Median review turnaround (h) | | | | |
+| Total test-writing time (min) | | | | |
+| Total documentation time (min) | | | | |
+| Throughput (story points) | | | | |
+| Review findings per PR (Critical / Major / Minor) | | | | |
+| Agent false-positive rate (%) | n/a | | | |
+| Defects escaped to production or QA | | | | |
+| Test count | | | | |
+| Line coverage (%) | | | | |
+| First-push CI pass rate (%) | | | | |
+| Perceived usefulness (1-5) | n/a | | | |
+| Trust in agent output (1-5) | n/a | | | |
+
+### 4.2 Per-Workflow Notes
+
+For each workflow, record what worked, what did not, and the decision for next sprint.
+
+| Workflow | Sprint 1 notes | Sprint 2 notes | Decision (keep / adjust / drop) |
+|----------|----------------|----------------|----------------------------------|
+| Code review (Copilot and Cursor) | | | |
+| Test generation (Copilot and Cursor) | | | |
+| Documentation (XML docs, OpenAPI, README) | | | |
+
+## 5. Review Log
+
+One row per agent-generated finding. Use this to compute false-positive rate and severity mix.
+
+| Date | PR | File and line | Severity | Agent (Copilot / Cursor) | Valid? (Y/N) | Fixed before merge? (Y/N) | Notes |
+|------|----|---------------|----------|--------------------------|--------------|---------------------------|-------|
+| | | | | | | | |
+
+## 6. Test Generation Log
+
+| Date | PR | Class under test | Tests generated | Tests kept after review | Tests fixed manually | Notes |
+|------|----|------------------|-----------------|-------------------------|----------------------|-------|
+| | | | | | | |
+
+## 7. Documentation Log
+
+| Date | PR | Files changed | Type (XML doc / OpenAPI / README) | Time spent (min) | Agent drift found? (Y/N) |
+|------|----|---------------|-----------------------------------|------------------|--------------------------|
+| | | | | | |
+
+## 8. Decision Rules
+
+Apply these rules at the end of Sprint 2. They are fixed in advance so the decision is not made after seeing the results.
+
+| Condition | Decision |
+|-----------|----------|
+| Cycle time or review turnaround improves, and escaped defects do not increase | Keep the workflow |
+| Productivity improves, but escaped defects increase | Keep the workflow with stricter review gates; re-measure next sprint |
+| False-positive rate above 50% for code review | Adjust the review rules in `code-review.mdc` and `copilot-instructions.md` |
+| Generated tests need more manual fixes than they save | Drop agent test generation for that area; keep it for simple cases |
+| No measurable change in either direction | Keep the workflow only if team satisfaction is 4 or higher |
+
+## 9. Collection Checklist
+
+- [ ] Sprint 0 baseline recorded before Sprint 1 starts.
+- [ ] Every PR has an `agent:` tag in its description.
+- [ ] Review findings logged in section 5 during review, not after.
+- [ ] Test and documentation time logged per PR.
+- [ ] `dotnet test` and coverage recorded at each sprint end.
+- [ ] Retrospective survey completed at each sprint end.
+- [ ] Results and decisions written in section 4 at the end of Sprint 2.

@@ -1,0 +1,10 @@
+---
+description: Rules for generating xUnit tests in OrderApi.Tests
+globs: ["tests/**/*.cs"]
+alwaysApply: false
+---
+When generating unit tests:
+- Use xUnit (`[Fact]`, `[Theory]`, `[InlineData]`) and `NSubstitute` for dependencies.
+- Name tests `MethodName_Scenario_ExpectedResult` and structure them as Arrange - Act - Assert.
+- Cover the happy path, boundary values (zero, negative, empty), and exception cases.
+- After creating a test file, run `dotnet test` in the terminal and fix any compile errors or failing tests.

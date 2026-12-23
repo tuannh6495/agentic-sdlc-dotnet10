@@ -1,0 +1,11 @@
+---
+description: Rules for writing documentation for the .NET 10 Web API
+globs: ["src/**/*.cs", "README.md", "docs/**/*.md"]
+alwaysApply: false
+---
+When writing or updating documentation:
+- Add XML doc comments (`<summary>`, `<param>`, `<returns>`) to every public type and member in `src/`. Keep them short and describe behavior, not implementation.
+- Controller actions must declare `[ProducesResponseType]` for every status code they can return, so OpenAPI and Scalar UI show accurate responses.
+- Keep `README.md` in sync with the code: project structure, run/test commands, and endpoints must match the actual files.
+- Do not add comments that restate the code. Comment only where the logic needs clarification.
+- Write all documentation in English.

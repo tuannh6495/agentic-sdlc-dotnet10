@@ -1,0 +1,67 @@
+using Microsoft.AspNetCore.Mvc;
+using OrderApi.Contracts;
+using OrderApi.Services;
+
+namespace OrderApi.Controllers;
+
+/// <summary>Endpoints for placing, reading and cancelling orders.</summary>
+[ApiController]
+[Route("orders")]
+public class OrdersController(IOrderService orderService) : ControllerBase
+{
+    /// <summary>Places a new order.</summary>
+    /// <param name="request">The order to place.</param>
+    /// <param name="cancellationToken">Token to cancel the request.</param>
+    /// <returns>The created order, with a <c>Location</c> header pointing to it.</returns>
+    [HttpPost]
+    [ProducesResponseType<OrderResponse>(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<OrderResponse>> Place(PlaceOrderRequest request, CancellationToken cancellationToken)
+    {
+        var order = await orderService.PlaceAsync(request, cancellationToken);
+        return CreatedAtAction(nameof(GetById), new { id = order.Id }, order);
+    }
+
+    /// <summary>Gets an order by identifier.</summary>
+    /// <param name="id">The order identifier.</param>
+    /// <param name="cancellationToken">Token to cancel the request.</param>
+    /// <returns>The order, or 404 if it does not exist.</returns>
+    [HttpGet("{id:guid}", Name = nameof(GetById))]
+    [ProducesResponseType<OrderResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<OrderResponse>> GetById(Guid id, CancellationToken cancellationToken)
+    {
+        var order = await orderService.GetAsync(id, cancellationToken);
+        return order is null ? NotFound() : Ok(order);
+    }
+
+    /// <summary>Lists all orders.</summary>
+    /// <param name="cancellationToken">Token to cancel the request.</param>
+    /// <returns>Orders in the order they were placed.</returns>
+    [HttpGet]
+    [ProducesResponseType<IReadOnlyList<OrderResponse>>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<IReadOnlyList<OrderResponse>>> List(CancellationToken cancellationToken)
+    {
+        var orders = await orderService.ListAsync(cancellationToken);
+        return Ok(orders);
+    }
+
+    /// <summary>Cancels a pending order.</summary>
+    /// <param name="id">The order identifier.</param>
+    /// <param name="cancellationToken">Token to cancel the request.</param>
+    /// <returns>204 when cancelled, 404 if the order does not exist, or 409 if it is not pending.</returns>
+    [HttpPost("{id:guid}/cancel")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Cancel(Guid id, CancellationToken cancellationToken)
+    {
+        var result = await orderService.CancelAsync(id, cancellationToken);
+        return result switch
+        {
+            CancelOrderResult.Cancelled => NoContent(),
+            CancelOrderResult.NotFound => NotFound(),
+            _ => Conflict(),
+        };
+    }
+}

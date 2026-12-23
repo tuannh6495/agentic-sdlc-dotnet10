@@ -1,0 +1,9 @@
+---
+description: Rules for performing automated code review on .NET 10 Web API
+globs: ["src/**/*.cs"]
+alwaysApply: false
+---
+When reviewing C#/.NET 10 code:
+- Check input validation, exception handling, and standard REST HTTP status codes.
+- Flag latent bugs: division by zero, currency rounding (must use `decimal`), race conditions, and missing `CancellationToken`.
+- Output results as a table with columns: File & Line | Severity (Critical/Major/Minor) | Issue | Suggested Fix.
