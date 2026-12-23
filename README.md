@@ -45,7 +45,7 @@ dotnet test OrderManagement.slnx --collect:"XPlat Code Coverage"
 | Method | Route                | Description                                              |
 |--------|----------------------|----------------------------------------------------------|
 | POST   | `/orders`                  | Place a pending order; total is computed from the lines (`201 Created`, `400 Bad Request`) |
-| GET    | `/orders?customerId={id}`  | List all orders, or filter by exact, case-sensitive customer ID (`200 OK`, `400 Bad Request` for blank filter) |
+| GET    | `/orders`                  | List orders, optionally filtered by customer ID and/or status (`200 OK`, `400 Bad Request` for invalid filters) |
 | GET    | `/orders/{id}`             | Get one order (`200 OK`, `404 Not Found`)                |
 | POST   | `/orders/{id}/cancel`      | Cancel a pending order (`204 No Content`, `404 Not Found`, `409 Conflict` if not pending) |
 
@@ -55,6 +55,9 @@ the `decimal` range are rejected with `400 Bad Request` before an order is store
 The `customerId` query parameter is optional; when present it must not be blank.
 An unmatched ID returns an empty list. This sample has no authentication or
 authorization and must not be exposed to untrusted clients without adding them.
+The optional `status` filter accepts the exact, case-sensitive names `Pending`
+and `Cancelled`. Combine it with `customerId` to require both filters to match;
+an empty or unknown status returns `400 Bad Request`.
 
 In the Development environment:
 

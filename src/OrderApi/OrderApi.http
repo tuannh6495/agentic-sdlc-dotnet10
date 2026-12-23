@@ -24,6 +24,11 @@ Accept: application/json
 
 ###
 
+GET {{OrderApi_HostAddress}}/orders?customerId=customer-1&status=Pending
+Accept: application/json
+
+###
+
 # Replace the id with one returned by the POST above.
 GET {{OrderApi_HostAddress}}/orders/00000000-0000-0000-0000-000000000000
 Accept: application/json
