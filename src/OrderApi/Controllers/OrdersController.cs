@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using OrderApi.Contracts;
+using OrderApi.Models;
 using OrderApi.Services;
 
 namespace OrderApi.Controllers;
@@ -35,14 +36,15 @@ public class OrdersController(IOrderService orderService) : ControllerBase
         return order is null ? NotFound() : Ok(order);
     }
 
-    /// <summary>Lists orders, optionally filtered by customer identifier.</summary>
+    /// <summary>Lists orders, optionally filtered by customer identifier and status.</summary>
     /// <param name="customerId">Exact, case-sensitive customer identifier; omit to list all orders.</param>
+    /// <param name="status">Exact status name, <c>Pending</c> or <c>Cancelled</c>; omit for all statuses.</param>
     /// <param name="cancellationToken">Token to cancel the request.</param>
-    /// <returns>Matching orders in the order they were placed, or 400 for a blank customer identifier.</returns>
+    /// <returns>Matching orders in the order they were placed, or 400 for an invalid filter.</returns>
     [HttpGet]
     [ProducesResponseType<IReadOnlyList<OrderResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
-    public async Task<ActionResult<IReadOnlyList<OrderResponse>>> List([FromQuery] string? customerId, CancellationToken cancellationToken)
+    public async Task<ActionResult<IReadOnlyList<OrderResponse>>> List([FromQuery] string? customerId, [FromQuery] string? status, CancellationToken cancellationToken)
     {
         if (Request.Query.ContainsKey("customerId") && string.IsNullOrWhiteSpace(customerId))
         {
@@ -50,7 +52,19 @@ public class OrdersController(IOrderService orderService) : ControllerBase
             return ValidationProblem(ModelState);
         }
 
-        var orders = await orderService.ListAsync(customerId, cancellationToken);
+        OrderStatus? orderStatus = status switch
+        {
+            nameof(OrderStatus.Pending) => OrderStatus.Pending,
+            nameof(OrderStatus.Cancelled) => OrderStatus.Cancelled,
+            _ => null
+        };
+        if (Request.Query.ContainsKey("status") && orderStatus is null)
+        {
+            ModelState.AddModelError(nameof(status), "Status must be Pending or Cancelled.");
+            return ValidationProblem(ModelState);
+        }
+
+        var orders = await orderService.ListAsync(customerId, orderStatus, cancellationToken);
         return Ok(orders);
     }
 

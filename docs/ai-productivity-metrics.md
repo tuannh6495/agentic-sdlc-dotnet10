@@ -28,6 +28,26 @@ On 2026-12-23, the current Sprint 1 worktree passed 24 test cases with
 pre-AI baseline. Coverage includes generated code, so use the same coverage
 scope and configuration for comparisons.
 
+Sprint 1 PR [#2](https://github.com/tuannh6495/agentic-sdlc-dotnet10/pull/2)
+was tagged `agent: primary`, opened on 2026-12-23 at 15:30:07 UTC, and merged
+at 15:31:41 UTC. Its PR-open-to-merge time was 94 seconds (0.026 hours);
+the first-push CI run succeeded. These are PR-level observations, not confirmed
+sprint-wide totals. The human review was confirmed in conversation rather than
+recorded as a GitHub review event, so review turnaround cannot be calculated.
+Sprint dates, effort times, survey responses, and a pre-agent baseline were not
+provided; productivity gains cannot be established from the available data.
+
+On 2026-12-23, Copilot CLI assisted with Sprint 2 status filtering, tests, and
+documentation. The six status-filter HTTP cases failed before implementation
+and passed afterward. Human review, a PR, Cursor usage for Sprint 2, effort
+times, and sprint-end results have not yet been recorded.
+
+The Sprint 2 worktree passed 31 test cases using the same Release coverage
+command as above. The raw report recorded 217/350 lines (62.00%), including
+generated code. This point-in-time result is 2.30 percentage points above the
+Sprint 1 observation but does not establish a productivity gain or a change
+against a pre-agent baseline.
+
 ## 1. Goals
 
 1. Measure whether agent-assisted work reduces effort for code review, test generation, and documentation.

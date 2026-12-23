@@ -32,11 +32,12 @@ public interface IOrderService
     /// <returns>The order, or <c>null</c> if it does not exist.</returns>
     Task<OrderResponse?> GetAsync(Guid id, CancellationToken cancellationToken);
 
-    /// <summary>Gets orders, optionally filtered by an exact customer identifier.</summary>
+    /// <summary>Gets orders, optionally filtered by customer identifier and status.</summary>
     /// <param name="customerId">Customer identifier to match, or <c>null</c> for all orders.</param>
+    /// <param name="status">Order status to match, or <c>null</c> for all statuses.</param>
     /// <param name="cancellationToken">Token to cancel the operation.</param>
     /// <returns>Orders in the order they were placed.</returns>
-    Task<IReadOnlyList<OrderResponse>> ListAsync(string? customerId, CancellationToken cancellationToken);
+    Task<IReadOnlyList<OrderResponse>> ListAsync(string? customerId, OrderStatus? status, CancellationToken cancellationToken);
 
     /// <summary>Cancels a pending order.</summary>
     /// <param name="id">The order identifier.</param>
