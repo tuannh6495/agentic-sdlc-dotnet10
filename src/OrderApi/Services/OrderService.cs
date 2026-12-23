@@ -28,10 +28,13 @@ public sealed class OrderService(IOrderRepository repository, TimeProvider timeP
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<OrderResponse>> ListAsync(CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<OrderResponse>> ListAsync(string? customerId, CancellationToken cancellationToken)
     {
         var orders = await repository.ListAsync(cancellationToken);
-        return orders.Select(ToResponse).ToList();
+        return orders
+            .Where(order => customerId is null || string.Equals(order.CustomerId, customerId, StringComparison.Ordinal))
+            .Select(ToResponse)
+            .ToList();
     }
 
     /// <inheritdoc />

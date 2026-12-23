@@ -11,6 +11,37 @@ public class OrderServiceTests
 {
     private static readonly DateTimeOffset Now = new(2026, 12, 23, 9, 0, 0, TimeSpan.Zero);
 
+    [Theory]
+    [InlineData(null, 3)]
+    [InlineData("customer-1", 1)]
+    [InlineData("Customer-1", 1)]
+    [InlineData("missing", 0)]
+    public async Task ListAsync_CustomerFilter_ReturnsExactMatches(string? customerId, int expectedCount)
+    {
+        // Arrange
+        var repository = Substitute.For<IOrderRepository>();
+        var orders = new List<Order>
+        {
+            new(Guid.NewGuid(), "customer-1", [new OrderLine("sku", 1, 5m)], Now),
+            new(Guid.NewGuid(), "Customer-1", [new OrderLine("sku", 1, 5m)], Now),
+            new(Guid.NewGuid(), "customer-2", [new OrderLine("sku", 1, 5m)], Now)
+        };
+        using var cancellation = new CancellationTokenSource();
+        repository.ListAsync(cancellation.Token).Returns(orders);
+        var service = new OrderService(repository, Substitute.For<TimeProvider>());
+
+        // Act
+        var result = await service.ListAsync(customerId, cancellation.Token);
+
+        // Assert
+        Assert.Equal(expectedCount, result.Count);
+        if (customerId is not null)
+        {
+            Assert.All(result, order => Assert.Equal(customerId, order.CustomerId));
+        }
+        await repository.Received(1).ListAsync(cancellation.Token);
+    }
+
     [Fact]
     public async Task PlaceAsync_ValidLines_ComputesTotalAndStoresPendingOrder()
     {
