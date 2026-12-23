@@ -13,6 +13,21 @@ verified. This work is not a Sprint 0 baseline or evidence of productivity gains
 Record future agent-assisted work in the logs below with links to real PRs and
 review decisions.
 
+On 2026-12-23, Copilot CLI assisted with a Sprint 1 customer-order filter,
+including review, implementation, tests, and documentation. The user confirmed
+that they reviewed the code, tests, documentation, and finding on 2026-12-23.
+The user also confirmed that Cursor rules were loaded and Cursor was used for
+the workflow; the specific Cursor actions and outputs were not recorded.
+The initial HTTP regression cases failed before implementation and passed afterward.
+Timing, productivity impact, and sprint-end results have not been measured.
+
+On 2026-12-23, the current Sprint 1 worktree passed 24 test cases with
+`dotnet test OrderManagement.slnx --no-restore --configuration Release
+--collect:"XPlat Code Coverage"`; the raw report recorded 203/340 lines
+(59.70%). This is a point-in-time observation, not a sprint-end result or a
+pre-AI baseline. Coverage includes generated code, so use the same coverage
+scope and configuration for comparisons.
+
 ## 1. Goals
 
 1. Measure whether agent-assisted work reduces effort for code review, test generation, and documentation.
@@ -104,19 +119,19 @@ One row per agent-generated finding. Use this to compute false-positive rate and
 
 | Date | PR | File and line | Severity | Agent (Copilot / Cursor) | Valid? (Y/N) | Fixed before merge? (Y/N) | Notes |
 |------|----|---------------|----------|--------------------------|--------------|---------------------------|-------|
-| | | | | | | | |
+| 2026-12-23 | [#2](https://github.com/tuannh6495/agentic-sdlc-dotnet10/pull/2) | `src/OrderApi/Program.cs` (`MapControllers`) | Major | Copilot CLI | Y | No | User accepted this risk for an internal demo only; tracked in [#1](https://github.com/tuannh6495/agentic-sdlc-dotnet10/issues/1). Do not expose to untrusted clients before access controls are in place. |
 
 ## 6. Test Generation Log
 
 | Date | PR | Class under test | Tests generated | Tests kept after review | Tests fixed manually | Notes |
 |------|----|------------------|-----------------|-------------------------|----------------------|-------|
-| | | | | | | |
+| 2026-12-23 | [#2](https://github.com/tuannh6495/agentic-sdlc-dotnet10/pull/2) | `OrdersController` (HTTP and OpenAPI), `OrderService` | 4 HTTP/OpenAPI and 4 service cases | 8 | Not measured | User confirmed review. Filtering, exact casing, empty input, no match, all orders, OpenAPI metadata, and cancellation-token forwarding. Filter HTTP cases were run before and after implementation. |
 
 ## 7. Documentation Log
 
 | Date | PR | Files changed | Type (XML doc / OpenAPI / README) | Time spent (min) | Agent drift found? (Y/N) |
 |------|----|---------------|-----------------------------------|------------------|--------------------------|
-| | | | | | |
+| 2026-12-23 | [#2](https://github.com/tuannh6495/agentic-sdlc-dotnet10/pull/2) | `OrdersController.cs`, `IOrderService.cs`, `README.md`, `OrderApi.http` | XML docs, OpenAPI response metadata, README, example | Not measured | Not reported; user confirmed review |
 
 ## 8. Decision Rules
 

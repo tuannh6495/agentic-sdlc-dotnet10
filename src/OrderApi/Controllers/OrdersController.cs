@@ -35,14 +35,22 @@ public class OrdersController(IOrderService orderService) : ControllerBase
         return order is null ? NotFound() : Ok(order);
     }
 
-    /// <summary>Lists all orders.</summary>
+    /// <summary>Lists orders, optionally filtered by customer identifier.</summary>
+    /// <param name="customerId">Exact, case-sensitive customer identifier; omit to list all orders.</param>
     /// <param name="cancellationToken">Token to cancel the request.</param>
-    /// <returns>Orders in the order they were placed.</returns>
+    /// <returns>Matching orders in the order they were placed, or 400 for a blank customer identifier.</returns>
     [HttpGet]
     [ProducesResponseType<IReadOnlyList<OrderResponse>>(StatusCodes.Status200OK)]
-    public async Task<ActionResult<IReadOnlyList<OrderResponse>>> List(CancellationToken cancellationToken)
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<IReadOnlyList<OrderResponse>>> List([FromQuery] string? customerId, CancellationToken cancellationToken)
     {
-        var orders = await orderService.ListAsync(cancellationToken);
+        if (Request.Query.ContainsKey("customerId") && string.IsNullOrWhiteSpace(customerId))
+        {
+            ModelState.AddModelError(nameof(customerId), "Customer ID must not be empty.");
+            return ValidationProblem(ModelState);
+        }
+
+        var orders = await orderService.ListAsync(customerId, cancellationToken);
         return Ok(orders);
     }
 

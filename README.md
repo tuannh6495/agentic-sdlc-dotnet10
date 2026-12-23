@@ -45,13 +45,16 @@ dotnet test OrderManagement.slnx --collect:"XPlat Code Coverage"
 | Method | Route                | Description                                              |
 |--------|----------------------|----------------------------------------------------------|
 | POST   | `/orders`                  | Place a pending order; total is computed from the lines (`201 Created`, `400 Bad Request`) |
-| GET    | `/orders`                  | List all orders (`200 OK`)                               |
+| GET    | `/orders?customerId={id}`  | List all orders, or filter by exact, case-sensitive customer ID (`200 OK`, `400 Bad Request` for blank filter) |
 | GET    | `/orders/{id}`             | Get one order (`200 OK`, `404 Not Found`)                |
 | POST   | `/orders/{id}/cancel`      | Cancel a pending order (`204 No Content`, `404 Not Found`, `409 Conflict` if not pending) |
 
 Orders are stored in memory, so they are lost when the API restarts.
 Order lines cannot contain null entries, and requests whose calculated total exceeds
 the `decimal` range are rejected with `400 Bad Request` before an order is stored.
+The `customerId` query parameter is optional; when present it must not be blank.
+An unmatched ID returns an empty list. This sample has no authentication or
+authorization and must not be exposed to untrusted clients without adding them.
 
 In the Development environment:
 
