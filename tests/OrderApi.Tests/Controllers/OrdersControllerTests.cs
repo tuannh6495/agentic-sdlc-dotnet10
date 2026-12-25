@@ -1,3 +1,5 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using NSubstitute;
 using OrderApi.Contracts;
@@ -14,8 +16,8 @@ public class OrdersControllerTests
     {
         // Arrange
         var service = Substitute.For<IOrderService>();
-        service.GetAsync(Arg.Any<Guid>(), Arg.Any<CancellationToken>()).Returns(Task.FromResult<OrderResponse?>(null));
-        var controller = new OrdersController(service);
+        service.GetAsync(Arg.Any<Guid>(), "customer-1", Arg.Any<CancellationToken>()).Returns(Task.FromResult<OrderResponse?>(null));
+        var controller = CreateController(service);
 
         // Act
         var result = await controller.GetById(Guid.NewGuid(), CancellationToken.None);
@@ -30,13 +32,26 @@ public class OrdersControllerTests
         // Arrange
         var orderId = Guid.NewGuid();
         var service = Substitute.For<IOrderService>();
-        service.CancelAsync(orderId, Arg.Any<CancellationToken>()).Returns(CancelOrderResult.NotCancellable);
-        var controller = new OrdersController(service);
+        service.CancelAsync(orderId, "customer-1", Arg.Any<CancellationToken>()).Returns(CancelOrderResult.NotCancellable);
+        var controller = CreateController(service);
 
         // Act
         var result = await controller.Cancel(orderId, CancellationToken.None);
 
         // Assert
         Assert.IsType<ConflictResult>(result);
+    }
+
+    private static OrdersController CreateController(IOrderService service)
+    {
+        var controller = new OrdersController(service);
+        controller.ControllerContext = new ControllerContext
+        {
+            HttpContext = new DefaultHttpContext
+            {
+                User = new ClaimsPrincipal(new ClaimsIdentity([new Claim("sub", "customer-1")], "Test"))
+            }
+        };
+        return controller;
     }
 }

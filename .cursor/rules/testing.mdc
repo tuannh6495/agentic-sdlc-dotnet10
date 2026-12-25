@@ -4,6 +4,7 @@ globs: ["tests/**/*.cs"]
 alwaysApply: false
 ---
 When generating unit tests:
+- Before implementing behavior or changing tests for a feature, read `docs/requirements/README.md` and every applicable requirement file linked there. If requirements are missing or ambiguous, ask the user instead of guessing.
 - Use xUnit (`[Fact]`, `[Theory]`, `[InlineData]`) and `NSubstitute` for dependencies.
 - Name tests `MethodName_Scenario_ExpectedResult` and structure them as Arrange - Act - Assert.
 - Cover the happy path, boundary values (zero, negative, empty), and exception cases.

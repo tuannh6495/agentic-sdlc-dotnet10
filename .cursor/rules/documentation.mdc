@@ -4,6 +4,7 @@ globs: ["src/**/*.cs", "README.md", "docs/**/*.md"]
 alwaysApply: false
 ---
 When writing or updating documentation:
+- Before documenting feature behavior, read `docs/requirements/README.md` and every applicable requirement file linked there. If requirements are missing or ambiguous, ask the user instead of inventing behavior.
 - Add XML doc comments (`<summary>`, `<param>`, `<returns>`) to every public type and member in `src/`. Keep them short and describe behavior, not implementation.
 - Controller actions must declare `[ProducesResponseType]` for every status code they can return, so OpenAPI and Scalar UI show accurate responses.
 - Keep `README.md` in sync with the code: project structure, run/test commands, and endpoints must match the actual files.

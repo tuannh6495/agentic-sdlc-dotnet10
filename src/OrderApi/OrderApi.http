@@ -1,11 +1,12 @@
 @OrderApi_HostAddress = http://localhost:5062
+@token = <access-token>
 
 ### Place an order
 POST {{OrderApi_HostAddress}}/orders
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
-  "customerId": "customer-1",
   "lines": [
     { "productId": "sku-a", "quantity": 2, "unitPrice": 10.50 },
     { "productId": "sku-b", "quantity": 1, "unitPrice": 4.00 }
@@ -15,26 +16,31 @@ Content-Type: application/json
 ###
 
 GET {{OrderApi_HostAddress}}/orders
+Authorization: Bearer {{token}}
 Accept: application/json
 
 ###
 
 GET {{OrderApi_HostAddress}}/orders?customerId=customer-1
+Authorization: Bearer {{token}}
 Accept: application/json
 
 ###
 
 GET {{OrderApi_HostAddress}}/orders?customerId=customer-1&status=Pending
+Authorization: Bearer {{token}}
 Accept: application/json
 
 ###
 
 # Replace the id with one returned by the POST above.
 GET {{OrderApi_HostAddress}}/orders/00000000-0000-0000-0000-000000000000
+Authorization: Bearer {{token}}
 Accept: application/json
 
 ###
 
 POST {{OrderApi_HostAddress}}/orders/00000000-0000-0000-0000-000000000000/cancel
+Authorization: Bearer {{token}}
 
 ###

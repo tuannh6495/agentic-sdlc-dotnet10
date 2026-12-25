@@ -7,12 +7,22 @@ This guide explains how the team sets up and operates GitHub Copilot and Cursor 
 | File | Read by | Purpose |
 |------|---------|---------|
 | [AGENTS.md](../AGENTS.md) | Cursor, Copilot agents, and humans | Single source of truth: tech stack, commands, engineering standards |
+| [docs/requirements/README.md](requirements/README.md) | Cursor, Copilot agents, and humans | Index of approved sprint and issue acceptance criteria; read it before implementation |
+| [docs/requirements/](requirements/) | Cursor, Copilot agents, and humans | Feature-specific requirements linked from the index |
 | [.github/copilot-instructions.md](../.github/copilot-instructions.md) | GitHub Copilot (repository custom instructions) | Role and task rules for Copilot: review, tests, documentation |
 | [.cursor/rules/code-review.mdc](../.cursor/rules/code-review.mdc) | Cursor, applied to `src/**/*.cs` | Review checklist and output format |
 | [.cursor/rules/testing.mdc](../.cursor/rules/testing.mdc) | Cursor, applied to `tests/**/*.cs` | Test generation rules |
 | [.cursor/rules/documentation.mdc](../.cursor/rules/documentation.mdc) | Cursor, applied to `src/**`, `README.md`, `docs/**` | XML docs, OpenAPI, README sync |
 
 **Rule:** when a standard changes, update `AGENTS.md` first, then mirror the change in the Copilot and Cursor files. Do not let the three drift apart.
+
+## 1.1 Requirements-First Implementation
+
+Before implementing or changing behavior, every agent must read the
+[requirements index](requirements/README.md) and each requirement file that
+applies to the task. Preserve approved acceptance criteria unless the user
+approves a change. If no requirement exists or the requirement is ambiguous,
+ask the user before editing code rather than inventing behavior.
 
 ## 2. Setup
 

@@ -18,7 +18,7 @@ src/OrderApi/                 Web API project
   Repositories/               Order persistence (in-memory for now)
   Models/                     Order entity, lifecycle status, order lines
   Contracts/                  Request and response DTOs
-  Program.cs                  Composition root, OpenAPI and Scalar setup
+  Program.cs                  Composition root, JWT bearer auth, OpenAPI and Scalar setup
 tests/OrderApi.Tests/         xUnit tests (Controllers/, Services/)
 .github/copilot-instructions.md   GitHub Copilot agent rules
 .cursor/rules/*.mdc               Cursor agent rules (code review, testing, documentation)
@@ -45,16 +45,30 @@ dotnet test OrderManagement.slnx --collect:"XPlat Code Coverage"
 | Method | Route                | Description                                              |
 |--------|----------------------|----------------------------------------------------------|
 | POST   | `/orders`                  | Place a pending order; total is computed from the lines (`201 Created`, `400 Bad Request`) |
-| GET    | `/orders`                  | List orders, optionally filtered by customer ID and/or status (`200 OK`, `400 Bad Request` for invalid filters) |
-| GET    | `/orders/{id}`             | Get one order (`200 OK`, `404 Not Found`)                |
-| POST   | `/orders/{id}/cancel`      | Cancel a pending order (`204 No Content`, `404 Not Found`, `409 Conflict` if not pending) |
+| GET    | `/orders`                  | List the authenticated customer's orders, optionally filtered by customer ID and/or status (`200 OK`, `400 Bad Request` for invalid filters) |
+| GET    | `/orders/{id}`             | Get one of the authenticated customer's orders (`200 OK`, `404 Not Found`) |
+| POST   | `/orders/{id}/cancel`      | Cancel the authenticated customer's pending order (`204 No Content`, `404 Not Found`, `409 Conflict` if not pending) |
 
 Orders are stored in memory, so they are lost when the API restarts.
 Order lines cannot contain null entries, and requests whose calculated total exceeds
 the `decimal` range are rejected with `400 Bad Request` before an order is stored.
-The `customerId` query parameter is optional; when present it must not be blank.
-An unmatched ID returns an empty list. This sample has no authentication or
-authorization and must not be exposed to untrusted clients without adding them.
+All order endpoints require an OIDC-issued JWT bearer access token. Configure
+`Authentication:Authority` (an HTTPS issuer URL) and `Authentication:Audience`
+before starting the API; with environment variables, use
+`Authentication__Authority` and `Authentication__Audience`. The API validates
+the token signature, issuer, audience, and lifetime against the issuer's metadata.
+It fails startup when the authority or audience is missing, and does not issue
+tokens itself. A real identity provider has not yet been connected or integration-tested.
+
+The validated token's single, non-empty `sub` claim is the customer ID. The API
+assigns it when creating an order; request bodies must contain `lines` only.
+Every list, read, and cancel operation is scoped to this subject. A `customerId`
+query filter can narrow results only to the authenticated customer; it cannot
+expose another customer's orders. The optional `customerId` query parameter
+must not be blank. An unmatched filter returns an empty list. Anonymous requests
+receive `401`; missing or ambiguous subjects are forbidden, and reads or
+cancellations of another customer's order return `404` to avoid disclosing its
+existence.
 The optional `status` filter accepts the exact, case-sensitive names `Pending`
 and `Cancelled`. Combine it with `customerId` to require both filters to match;
 an empty or unknown status returns `400 Bad Request`.
@@ -68,6 +82,7 @@ A sample request is in [OrderApi.http](src/OrderApi/OrderApi.http).
 
 ## Documentation
 
+- [Product requirements](docs/requirements/README.md): approved Sprint 1, Sprint 2, and authentication acceptance criteria. Agents must read the relevant requirements before implementation.
 - [AI agent operations guide](docs/ai-agent-operations-guide.md): how to set up and use Copilot and Cursor for review, test generation, and documentation.
 - [AI productivity metrics](docs/ai-productivity-metrics.md): measurement template for productivity and quality over two sprints.
 

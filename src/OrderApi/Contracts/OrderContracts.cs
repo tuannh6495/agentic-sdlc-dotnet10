@@ -3,10 +3,8 @@ using System.ComponentModel.DataAnnotations;
 namespace OrderApi.Contracts;
 
 /// <summary>Request body for placing an order.</summary>
-/// <param name="CustomerId">Identifier of the customer placing the order.</param>
 /// <param name="Lines">Product lines; at least one is required.</param>
 public sealed record PlaceOrderRequest(
-    [Required] string CustomerId,
     [Required, MinLength(1)] IReadOnlyList<OrderLineRequest> Lines) : IValidatableObject
 {
     /// <summary>Validates that order lines are present and their total can be represented.</summary>

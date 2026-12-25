@@ -24,3 +24,4 @@
 - Agent behavior rules for GitHub Copilot live in `.github/copilot-instructions.md`.
 - Agent behavior rules for Cursor live in `.cursor/rules/*.mdc`.
 - Operating procedures and productivity tracking: see `docs/ai-agent-operations-guide.md` and `docs/ai-productivity-metrics.md`.
+- Before implementing or changing behavior, read `docs/requirements/README.md` and every applicable requirement linked there. If a task has no matching requirement or its acceptance criteria are ambiguous, ask the user before changing code; do not invent requirements.

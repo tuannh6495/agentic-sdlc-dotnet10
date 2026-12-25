@@ -4,6 +4,7 @@ globs: ["src/**/*.cs"]
 alwaysApply: false
 ---
 When reviewing C#/.NET 10 code:
+- Before reviewing behavior, read `docs/requirements/README.md` and every applicable requirement file linked there. Do not treat behavior that contradicts an approved requirement as intentional without confirmation.
 - Check input validation, exception handling, and standard REST HTTP status codes.
 - Flag latent bugs: division by zero, currency rounding (must use `decimal`), race conditions, and missing `CancellationToken`.
 - Output results as a table with columns: File & Line | Severity (Critical/Major/Minor) | Issue | Suggested Fix.

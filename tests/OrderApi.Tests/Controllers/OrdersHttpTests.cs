@@ -1,9 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using Microsoft.AspNetCore.Mvc.Testing;
 using OrderApi.Contracts;
-using OrderApi.Controllers;
 
 namespace OrderApi.Tests.Controllers;
 
@@ -13,18 +11,19 @@ public class OrdersHttpTests
     public async Task List_StatusAndCustomer_ReturnsOnlyMatchingOrders()
     {
         // Arrange
-        using var factory = new WebApplicationFactory<OrdersController>();
-        using var client = factory.CreateClient();
-        var first = await client.PostAsJsonAsync("/orders", new PlaceOrderRequest("customer-1", [new OrderLineRequest("sku", 1, 5m)]), CancellationToken.None);
-        var second = await client.PostAsJsonAsync("/orders", new PlaceOrderRequest("customer-1", [new OrderLineRequest("sku", 1, 5m)]), CancellationToken.None);
-        var third = await client.PostAsJsonAsync("/orders", new PlaceOrderRequest("customer-2", [new OrderLineRequest("sku", 1, 5m)]), CancellationToken.None);
+        using var factory = new OrderApiTestFactory();
+        using var client = factory.CreateAuthenticatedClient("customer-1");
+        using var otherCustomer = factory.CreateAuthenticatedClient("customer-2");
+        var first = await client.PostAsJsonAsync("/orders", new PlaceOrderRequest([new OrderLineRequest("sku", 1, 5m)]), CancellationToken.None);
+        var second = await client.PostAsJsonAsync("/orders", new PlaceOrderRequest([new OrderLineRequest("sku", 1, 5m)]), CancellationToken.None);
+        var third = await otherCustomer.PostAsJsonAsync("/orders", new PlaceOrderRequest([new OrderLineRequest("sku", 1, 5m)]), CancellationToken.None);
         var firstOrder = await first.Content.ReadFromJsonAsync<OrderResponse>(CancellationToken.None);
         var thirdOrder = await third.Content.ReadFromJsonAsync<OrderResponse>(CancellationToken.None);
         Assert.NotNull(firstOrder);
         Assert.NotNull(thirdOrder);
         Assert.Equal(HttpStatusCode.Created, second.StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, (await client.PostAsync($"/orders/{firstOrder.Id}/cancel", null, CancellationToken.None)).StatusCode);
-        Assert.Equal(HttpStatusCode.NoContent, (await client.PostAsync($"/orders/{thirdOrder.Id}/cancel", null, CancellationToken.None)).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await otherCustomer.PostAsync($"/orders/{thirdOrder.Id}/cancel", null, CancellationToken.None)).StatusCode);
 
         // Act
         var cancelled = await client.GetFromJsonAsync<OrderResponse[]>("/orders?customerId=customer-1&status=Cancelled", CancellationToken.None);
@@ -38,7 +37,7 @@ public class OrdersHttpTests
         Assert.NotNull(pending);
         Assert.Equal("Pending", Assert.Single(pending).Status);
         Assert.NotNull(all);
-        Assert.Equal(3, all.Length);
+        Assert.Equal(2, all.Length);
         Assert.NotNull(none);
         Assert.Empty(none);
     }
@@ -52,8 +51,8 @@ public class OrdersHttpTests
     public async Task List_InvalidStatus_ReturnsBadRequest(string status)
     {
         // Arrange
-        using var factory = new WebApplicationFactory<OrdersController>();
-        using var client = factory.CreateClient();
+        using var factory = new OrderApiTestFactory();
+        using var client = factory.CreateAuthenticatedClient("c");
 
         // Act
         var response = await client.GetAsync($"/orders?status={status}", CancellationToken.None);
@@ -66,15 +65,14 @@ public class OrdersHttpTests
     public async Task List_CustomerIdProvided_ReturnsOnlyExactMatches()
     {
         // Arrange
-        using var factory = new WebApplicationFactory<OrdersController>();
-        using var client = factory.CreateClient();
-        foreach (var customerId in new[] { "customer-1", "Customer-1", "customer-2", "customer-1" })
-        {
-            var response = await client.PostAsJsonAsync("/orders",
-                new PlaceOrderRequest(customerId, [new OrderLineRequest("sku", 1, 5m)]),
-                CancellationToken.None);
-            Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-        }
+        using var factory = new OrderApiTestFactory();
+        using var client = factory.CreateAuthenticatedClient("customer-1");
+        using var mixedCase = factory.CreateAuthenticatedClient("Customer-1");
+        using var otherCustomer = factory.CreateAuthenticatedClient("customer-2");
+        Assert.Equal(HttpStatusCode.Created, (await client.PostAsJsonAsync("/orders", new PlaceOrderRequest([new OrderLineRequest("sku", 1, 5m)]), CancellationToken.None)).StatusCode);
+        Assert.Equal(HttpStatusCode.Created, (await mixedCase.PostAsJsonAsync("/orders", new PlaceOrderRequest([new OrderLineRequest("sku", 1, 5m)]), CancellationToken.None)).StatusCode);
+        Assert.Equal(HttpStatusCode.Created, (await otherCustomer.PostAsJsonAsync("/orders", new PlaceOrderRequest([new OrderLineRequest("sku", 1, 5m)]), CancellationToken.None)).StatusCode);
+        Assert.Equal(HttpStatusCode.Created, (await client.PostAsJsonAsync("/orders", new PlaceOrderRequest([new OrderLineRequest("sku", 1, 5m)]), CancellationToken.None)).StatusCode);
 
         // Act
         var matches = await client.GetFromJsonAsync<OrderResponse[]>("/orders?customerId=customer-1", CancellationToken.None);
@@ -86,7 +84,7 @@ public class OrdersHttpTests
         Assert.Equal(2, matches.Length);
         Assert.All(matches, order => Assert.Equal("customer-1", order.CustomerId));
         Assert.NotNull(all);
-        Assert.Equal(4, all.Length);
+        Assert.Equal(2, all.Length);
         Assert.NotNull(none);
         Assert.Empty(none);
     }
@@ -97,8 +95,8 @@ public class OrdersHttpTests
     public async Task List_EmptyCustomerId_ReturnsBadRequest(string url)
     {
         // Arrange
-        using var factory = new WebApplicationFactory<OrdersController>();
-        using var client = factory.CreateClient();
+        using var factory = new OrderApiTestFactory();
+        using var client = factory.CreateAuthenticatedClient("c");
 
         // Act
         var response = await client.GetAsync(url, CancellationToken.None);
@@ -111,7 +109,7 @@ public class OrdersHttpTests
     public async Task List_OpenApiDocument_DescribesFilterAndBadRequest()
     {
         // Arrange
-        using var factory = new WebApplicationFactory<OrdersController>();
+        using var factory = new OrderApiTestFactory();
         using var client = factory.CreateClient();
 
         // Act
@@ -129,21 +127,34 @@ public class OrdersHttpTests
         Assert.Equal("query", status.GetProperty("in").GetString());
         Assert.False(status.TryGetProperty("required", out var statusRequired) && statusRequired.GetBoolean());
         Assert.True(operation.GetProperty("responses").TryGetProperty("400", out _));
+        Assert.True(operation.GetProperty("responses").TryGetProperty("401", out _));
+        Assert.True(operation.GetProperty("responses").TryGetProperty("403", out _));
+
+        var place = document.RootElement.GetProperty("paths").GetProperty("/orders").GetProperty("post");
+        Assert.True(place.GetProperty("responses").TryGetProperty("401", out _));
+        Assert.True(place.GetProperty("responses").TryGetProperty("403", out _));
+        var requestSchema = place.GetProperty("requestBody").GetProperty("content")
+            .GetProperty("application/json").GetProperty("schema");
+        var schemas = document.RootElement.GetProperty("components").GetProperty("schemas");
+        var requestType = requestSchema.GetProperty("$ref").GetString()!.Split('/').Last();
+        var requestProperties = schemas.GetProperty(requestType).GetProperty("properties");
+        Assert.True(requestProperties.TryGetProperty("lines", out _));
+        Assert.False(requestProperties.TryGetProperty("customerId", out _));
     }
 
     [Theory]
-    [InlineData("{\"customerId\":\"c\",\"lines\":null}")]
-    [InlineData("{\"customerId\":\"c\",\"lines\":[]}")]
-    [InlineData("{\"customerId\":\"c\",\"lines\":[null]}")]
-    [InlineData("{\"customerId\":\"c\",\"lines\":[{\"productId\":\"a\",\"quantity\":0,\"unitPrice\":5}]}")]
-    [InlineData("{\"customerId\":\"c\",\"lines\":[{\"productId\":\"a\",\"quantity\":1,\"unitPrice\":-1}]}")]
-    [InlineData("{\"customerId\":\"c\",\"lines\":[{\"productId\":\"a\",\"quantity\":2,\"unitPrice\":79228162514264337593543950335}]}")]
-    [InlineData("{\"customerId\":\"c\",\"lines\":[{\"productId\":\"a\",\"quantity\":1,\"unitPrice\":79228162514264337593543950335},{\"productId\":\"b\",\"quantity\":1,\"unitPrice\":1}]}")]
+    [InlineData("{\"lines\":null}")]
+    [InlineData("{\"lines\":[]}")]
+    [InlineData("{\"lines\":[null]}")]
+    [InlineData("{\"lines\":[{\"productId\":\"a\",\"quantity\":0,\"unitPrice\":5}]}")]
+    [InlineData("{\"lines\":[{\"productId\":\"a\",\"quantity\":1,\"unitPrice\":-1}]}")]
+    [InlineData("{\"lines\":[{\"productId\":\"a\",\"quantity\":2,\"unitPrice\":79228162514264337593543950335}]}")]
+    [InlineData("{\"lines\":[{\"productId\":\"a\",\"quantity\":1,\"unitPrice\":79228162514264337593543950335},{\"productId\":\"b\",\"quantity\":1,\"unitPrice\":1}]}")]
     public async Task Place_InvalidLines_ReturnsBadRequestWithoutStoringOrder(string json)
     {
         // Arrange
-        using var factory = new WebApplicationFactory<OrdersController>();
-        using var client = factory.CreateClient();
+        using var factory = new OrderApiTestFactory();
+        using var client = factory.CreateAuthenticatedClient("c");
         using var content = new StringContent(json, System.Text.Encoding.UTF8, "application/json");
 
         // Act
@@ -160,10 +171,10 @@ public class OrdersHttpTests
     public async Task Place_ValidLines_CreatesReadableOrder()
     {
         // Arrange
-        using var factory = new WebApplicationFactory<OrdersController>();
-        using var client = factory.CreateClient();
+        using var factory = new OrderApiTestFactory();
+        using var client = factory.CreateAuthenticatedClient("c");
         using var content = new StringContent(
-            "{\"customerId\":\"c\",\"lines\":[{\"productId\":\"a\",\"quantity\":2,\"unitPrice\":5}]}",
+            "{\"lines\":[{\"productId\":\"a\",\"quantity\":2,\"unitPrice\":5}]}",
             System.Text.Encoding.UTF8, "application/json");
 
         // Act
@@ -180,10 +191,10 @@ public class OrdersHttpTests
     public async Task Place_MaximumRepresentableTotal_CreatesOrder()
     {
         // Arrange
-        using var factory = new WebApplicationFactory<OrdersController>();
-        using var client = factory.CreateClient();
+        using var factory = new OrderApiTestFactory();
+        using var client = factory.CreateAuthenticatedClient("c");
         using var content = new StringContent(
-            "{\"customerId\":\"c\",\"lines\":[{\"productId\":\"a\",\"quantity\":1,\"unitPrice\":79228162514264337593543950335}]}",
+            "{\"lines\":[{\"productId\":\"a\",\"quantity\":1,\"unitPrice\":79228162514264337593543950335}]}",
             System.Text.Encoding.UTF8, "application/json");
 
         // Act
