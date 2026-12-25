@@ -104,6 +104,64 @@ they exercise different filters and Copilot saw the user's test beforehand.
 The reported 5-minute and 2-minute observations are not an independent,
 controlled comparison and cannot establish a productivity gain.
 
+### Prospective two-sprint measurement
+
+This is a new measurement, separate from the historical Sprint 1 and Sprint 2
+above. Record actual sprint dates before collecting results. The earlier
+5-minute and 2-minute observations are not its baseline.
+
+1. Before each task, agree on its scope and acceptance criteria. Pair distinct
+   tasks of comparable size and difficulty within the same workflow: code
+   review, test generation, or documentation. Record meaningful differences;
+   do not assume two tasks are equivalent solely because they share a title.
+2. Do one task manually without AI assistance, and the other with Copilot or
+   Cursor. Do not expose one task's solution or review output to the person or
+   agent doing its paired task before completion. Alternate the order when
+   possible and record any AI assistance in task selection or setup.
+3. Measure human active minutes for each task using the same start and end
+   rules. Include understanding, prompting, writing, review, corrections, and
+   validation where applicable; exclude breaks and record them separately.
+   Record elapsed wall time separately, not as human effort.
+4. Have a human review the output of both approaches against the same
+   acceptance criteria. Record valid findings and severity, rejected findings,
+   tests and CI outcomes, and corrections. Record unavailable data as unknown,
+   not zero. Do not share secrets or customer data in evidence.
+5. Before comparing escaped defects, choose the same post-merge observation
+   window and data source for both groups. Record the window, any incomplete
+   follow-up, and links to issues. Compare coverage only with the same command,
+   configuration, and inclusion scope; keep generated-code limitations visible.
+6. At each sprint end, summarize comparable tasks separately by workflow and
+   mode, including counts, median human effort, ranges, quality outcomes, and
+   known confounders. Compare medians only where both modes have observations.
+   Record whether each result is inconclusive; do not infer AI causation from
+   small samples, unmatched tasks, or changed conditions.
+
+#### Sprint periods
+
+| Period | Start | End | Review and defect observation window |
+|--------|-------|-----|--------------------------------------|
+| Prospective sprint A | Not yet recorded | Not yet recorded | Not yet recorded |
+| Prospective sprint B | Not yet recorded | Not yet recorded | Not yet recorded |
+
+#### Per-task log
+
+Add one row per completed task; link the paired task and supporting PR or
+evidence. Record task-selection assistance even for manually performed work.
+
+| Sprint | Pair / task / evidence | Workflow | Mode / tool | Human active min | Wall min | Review, corrections, test/CI result | Task differences / AI in setup |
+|--------|------------------------|----------|-------------|------------------|----------|-------------------------------------|--------------------------------|
+
+#### Quality and sprint summary
+
+| Sprint / workflow / mode | Completed tasks | Median active min / range | Valid findings by severity / rejected | Tests and CI | Escaped defects / window | Evidence, limitations, decision |
+|--------------------------|-----------------|---------------------------|---------------------------------------|--------------|--------------------------|---------------------------------|
+
+Track individual review findings in section 5 and test and documentation
+outputs in sections 6 and 7, with sprint and task references. At the end of
+prospective sprint B, report measured results and evidence for each workflow;
+leave the conclusion inconclusive when the available observations do not
+support a comparison.
+
 ### Two-sprint assessment
 
 | Requirement | Evidence | Assessment |
