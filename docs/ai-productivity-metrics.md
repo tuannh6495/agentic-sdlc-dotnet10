@@ -2,16 +2,15 @@
 
 This document tracks the impact of AI agents (GitHub Copilot and Cursor) on the OrderManagement API over two sprints. It defines what is measured, how, and where results are recorded.
 
-**Status:** Template. Values are blank until the sprints run. Do not fill in estimates; record measured values only.
+**Status:** Partial report. The two tracked PRs have merged, but sprint dates,
+effort logs, retrospective survey results, and a pre-agent baseline were not
+recorded. Do not fill in estimates; record measured values only.
 
 ## Current evidence
 
-On 2026-12-23, GitHub Copilot CLI was used to review the local project, generate
-regression tests and update documentation. A human review and PR-level records
-have not yet been recorded. Cursor execution and its rule loading have not been
-verified. This work is not a Sprint 0 baseline or evidence of productivity gains.
-Record future agent-assisted work in the logs below with links to real PRs and
-review decisions.
+On 2026-12-23, GitHub Copilot CLI was used to review the initial local project,
+generate regression tests, and update documentation. Those initial activities
+were not recorded as PR-level work or a pre-agent baseline.
 
 On 2026-12-23, Copilot CLI assisted with a Sprint 1 customer-order filter,
 including review, implementation, tests, and documentation. The user confirmed
@@ -39,14 +38,36 @@ provided; productivity gains cannot be established from the available data.
 
 On 2026-12-23, Copilot CLI assisted with Sprint 2 status filtering, tests, and
 documentation. The six status-filter HTTP cases failed before implementation
-and passed afterward. Human review, a PR, Cursor usage for Sprint 2, effort
-times, and sprint-end results have not yet been recorded.
+and passed afterward. The user confirmed in conversation that they reviewed and
+merged [#3](https://github.com/tuannh6495/agentic-sdlc-dotnet10/pull/3).
+Cursor usage for Sprint 2, effort times, and sprint-end results were not recorded.
+
+PR #3 was tagged `agent: primary`, opened on 2026-12-23 at 15:50:22 UTC,
+and merged at 15:52:41 UTC. Its PR-open-to-merge time was 139 seconds
+(0.039 hours); its first-push CI run succeeded. As with PR #2, these are
+PR-level observations, not confirmed sprint-wide totals or review turnaround.
 
 The Sprint 2 worktree passed 31 test cases using the same Release coverage
 command as above. The raw report recorded 217/350 lines (62.00%), including
 generated code. This point-in-time result is 2.30 percentage points above the
 Sprint 1 observation but does not establish a productivity gain or a change
 against a pre-agent baseline.
+
+### Observed comparison
+
+| Observation | Sprint 1: PR #2 | Sprint 2: PR #3 |
+|-------------|-----------------|-----------------|
+| PR-open-to-merge | 94 seconds | 139 seconds |
+| First-push CI | [Passed](https://github.com/tuannh6495/agentic-sdlc-dotnet10/actions/runs/51369314294) | [Passed](https://github.com/tuannh6495/agentic-sdlc-dotnet10/actions/runs/51373577897) |
+| Test cases, local snapshot | 24 | 31 |
+| Raw line coverage, local snapshot | 203/340 (59.70%) | 217/350 (62.00%) |
+
+These are two different changes, not a controlled comparison. Coverage includes
+generated code and the line denominator changed. Test count and coverage do not
+measure defects or establish that AI caused an improvement. The missing
+pre-agent baseline, effort logs, review timestamps, and survey prevent a
+credible productivity or quality-impact conclusion. Collect these prospectively
+before applying the workflow decision rules in section 8.
 
 ## 1. Goals
 
@@ -146,12 +167,14 @@ One row per agent-generated finding. Use this to compute false-positive rate and
 | Date | PR | Class under test | Tests generated | Tests kept after review | Tests fixed manually | Notes |
 |------|----|------------------|-----------------|-------------------------|----------------------|-------|
 | 2026-12-23 | [#2](https://github.com/tuannh6495/agentic-sdlc-dotnet10/pull/2) | `OrdersController` (HTTP and OpenAPI), `OrderService` | 4 HTTP/OpenAPI and 4 service cases | 8 | Not measured | User confirmed review. Filtering, exact casing, empty input, no match, all orders, OpenAPI metadata, and cancellation-token forwarding. Filter HTTP cases were run before and after implementation. |
+| 2026-12-23 | [#3](https://github.com/tuannh6495/agentic-sdlc-dotnet10/pull/3) | `OrdersController` (HTTP and OpenAPI), `OrderService` | 6 HTTP and 1 service cases; 1 OpenAPI test extended | 7 new cases; 1 test extended | Not measured | User confirmed review. Six HTTP cases were run before and after implementation. |
 
 ## 7. Documentation Log
 
 | Date | PR | Files changed | Type (XML doc / OpenAPI / README) | Time spent (min) | Agent drift found? (Y/N) |
 |------|----|---------------|-----------------------------------|------------------|--------------------------|
 | 2026-12-23 | [#2](https://github.com/tuannh6495/agentic-sdlc-dotnet10/pull/2) | `OrdersController.cs`, `IOrderService.cs`, `README.md`, `OrderApi.http` | XML docs, OpenAPI response metadata, README, example | Not measured | Not reported; user confirmed review |
+| 2026-12-23 | [#3](https://github.com/tuannh6495/agentic-sdlc-dotnet10/pull/3) | `OrdersController.cs`, `IOrderService.cs`, `README.md`, `OrderApi.http` | XML docs, OpenAPI, README, example | Not measured | Not reported; user confirmed review |
 
 ## 8. Decision Rules
 
