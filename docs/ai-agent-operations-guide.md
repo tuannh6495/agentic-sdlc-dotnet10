@@ -131,7 +131,11 @@ Coverage reports are written under `tests/**/TestResults/`. Coverage is a signal
 ### 5.3 Verification
 
 1. Run `dotnet build` and confirm there are no new warnings.
-2. Run the API (`dotnet run --project src/OrderApi --launch-profile http`) and open the Scalar UI at `http://localhost:5062/scalar/v1`. Check that documented responses match the real behavior.
+2. Configure `Authentication__Authority` and `Authentication__Audience` for the
+   intended OIDC provider before starting the API. Run `dotnet run --project
+   src/OrderApi --launch-profile http` and open the Scalar UI at
+   `http://localhost:5062/scalar/v1`. Check that documented responses match the
+   real behavior; authenticated calls require a valid access token.
 3. Compare `README.md` commands and endpoints with the code, and fix any drift.
 
 ## 6. Quality Gates

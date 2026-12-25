@@ -84,7 +84,8 @@ A sample request is in [OrderApi.http](src/OrderApi/OrderApi.http).
 
 - [Product requirements](docs/requirements/README.md): approved Sprint 1, Sprint 2, and authentication acceptance criteria. Agents must read the relevant requirements before implementation.
 - [AI agent operations guide](docs/ai-agent-operations-guide.md): how to set up and use Copilot and Cursor for review, test generation, and documentation.
-- [AI productivity metrics](docs/ai-productivity-metrics.md): measurement template for productivity and quality over two sprints.
+- [AI productivity metrics](docs/ai-productivity-metrics.md): two-sprint observations, missing data, and limitations on conclusions about productivity and quality.
 
 GitHub Actions runs the build and tests on pushes and pull requests using
-[CI](.github/workflows/ci.yml). Sprint results require real measurements and are not yet available.
+[CI](.github/workflows/ci.yml). Available sprint observations and unmeasured
+metrics are distinguished in the report; a productivity gain has not been established.

@@ -69,6 +69,36 @@ pre-agent baseline, effort logs, review timestamps, and survey prevent a
 credible productivity or quality-impact conclusion. Collect these prospectively
 before applying the workflow decision rules in section 8.
 
+### Two-sprint assessment
+
+| Requirement | Evidence | Assessment |
+|-------------|----------|------------|
+| Copilot and Cursor setup | Repository instructions and Cursor rules are documented in the [operations guide](ai-agent-operations-guide.md). The user confirmed Cursor rules loaded during Sprint 1. | Configured in the repository; individual editor setups are not independently verified. |
+| AI-assisted code review | Copilot CLI review and one accepted finding are recorded for Sprint 1 in section 5. | Sprint 2 review output is not recorded; do not infer that a review was performed or that no issues were found. |
+| AI-assisted test generation | Sprint 1 and Sprint 2 test changes are recorded in section 6. | Tests and human review are documented; test-writing effort was not measured. |
+| AI-assisted documentation | Sprint 1 and Sprint 2 documentation changes are recorded in section 7. | Changes and human review are documented; documentation effort was not measured. |
+| Productivity and quality impact | PR timings, CI outcomes, test counts, and coverage snapshots are listed above. | **Inconclusive:** no pre-agent baseline, comparable effort data, or complete defect records. The snapshots are not evidence of AI-caused gains. |
+
+The Sprint 2 Cursor actions and outputs were not recorded. Do not assign the
+Sprint 2 work to Cursor without evidence. The two tracked PRs do not establish
+complete sprint-wide totals. [PR #4](https://github.com/tuannh6495/agentic-sdlc-dotnet10/pull/4)
+merged this partial report on 2026-12-25.
+
+On 2026-12-25, the PR #3 description was checked: it labels the change
+`agent: primary` and records 31 passing tests, but it does not identify a
+specific Cursor action. GitHub returned no submitted reviews, review threads,
+or PR comments for #3 at that time. The user's separate confirmation of human
+review remains recorded above; the GitHub records do not establish a review
+timestamp or an AI review outcome.
+
+To improve the assessment, recover existing sprint dates, PR-level effort logs,
+review outputs and decisions, defect records, and retrospective responses if
+available. Identify the source and collection date for each recovered item; do
+not reconstruct missing timings from memory as measurements. If no comparable
+pre-agent records exist, record that limitation and collect a prospective
+baseline and comparable agent-assisted data before claiming a gain. Keep the
+workflow decisions in section 8 open until their inputs are available.
+
 ## 1. Goals
 
 1. Measure whether agent-assisted work reduces effort for code review, test generation, and documentation.
