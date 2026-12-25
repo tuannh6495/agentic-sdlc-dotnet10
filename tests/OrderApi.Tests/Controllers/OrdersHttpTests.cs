@@ -46,6 +46,7 @@ public class OrdersHttpTests
     [InlineData("")]
     [InlineData("%20%20")]
     [InlineData("unknown")]
+    [InlineData("pending")]
     [InlineData("1")]
     [InlineData("Pending,Cancelled")]
     public async Task List_InvalidStatus_ReturnsBadRequest(string status)
@@ -202,5 +203,49 @@ public class OrdersHttpTests
 
         // Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task List_CustomerIdDifferentCase_ReturnsEmptyList()
+    {
+        // Arrange
+        using var factory = new OrderApiTestFactory();
+        using var client = factory.CreateAuthenticatedClient("customer-1");
+        var createResponse = await client.PostAsJsonAsync(
+            "/orders",
+            new PlaceOrderRequest([new OrderLineRequest("sku", 1, 5m)]),
+            CancellationToken.None);
+        Assert.Equal(HttpStatusCode.Created, createResponse.StatusCode);
+
+        // Act
+        var response = await client.GetAsync("/orders?customerId=Customer-1", CancellationToken.None);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var orders = await response.Content.ReadFromJsonAsync<OrderResponse[]>(CancellationToken.None);
+        Assert.NotNull(orders);
+        Assert.Empty(orders);
+    }
+
+    [Fact]
+    public async Task List_StatusWithoutMatches_ReturnsEmptyList()
+    {
+        // Arrange
+        using var factory = new OrderApiTestFactory();
+        using var client = factory.CreateAuthenticatedClient("customer-1");
+        var createResponse = await client.PostAsJsonAsync(
+            "/orders",
+            new PlaceOrderRequest([new OrderLineRequest("sku", 1, 5m)]),
+            CancellationToken.None);
+        Assert.Equal(HttpStatusCode.Created, createResponse.StatusCode);
+
+        // Act
+        var response = await client.GetAsync("/orders?status=Cancelled", CancellationToken.None);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var orders = await response.Content.ReadFromJsonAsync<OrderResponse[]>(CancellationToken.None);
+        Assert.NotNull(orders);
+        Assert.Empty(orders);
     }
 }
